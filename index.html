@@ -6,8 +6,8 @@
 <title>Shopify採算分析 BIダッシュボード｜利益率比較</title>
 <style>
 :root{--bg:#eef2f7;--panel:#fff;--text:#172033;--muted:#667085;--line:#dfe6ef;--blue:#2563eb;--green:#15803d;--red:#c2410c;--nav:#15243d}
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,"Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
-.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}.side{background:var(--nav);color:#fff;padding:24px 18px}.brand{font-weight:800;font-size:18px;margin-bottom:6px}.side small{color:#b9c5d8}.nav{margin-top:28px;display:grid;gap:8px}.nav div{padding:11px 12px;border-radius:9px;color:#dbe5f3;font-size:13px}.nav .active{background:#28456f;color:#fff;font-weight:700}.main{padding:22px;min-width:0}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.top h1{margin:0;font-size:25px}.top p{margin:6px 0 0;color:var(--muted);font-size:13px}.status{padding:9px 13px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:800;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 7px 24px rgba(27,47,78,.06)}
+html{scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,"Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
+.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}.side{background:var(--nav);color:#fff;padding:24px 18px;position:sticky;top:0;height:100vh}.brand{font-weight:800;font-size:18px;margin-bottom:6px}.side small{color:#b9c5d8}.nav{margin-top:28px;display:grid;gap:8px}.nav a{display:block;padding:11px 12px;border-radius:9px;color:#dbe5f3;font-size:13px;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}.nav a:hover,.nav a:focus-visible{background:#203a60;color:#fff;outline:none}.nav .active{background:#28456f;color:#fff;font-weight:700}.main{padding:22px;min-width:0}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.top h1{margin:0;font-size:25px}.top p{margin:6px 0 0;color:var(--muted);font-size:13px}.status{padding:9px 13px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:800;font-size:12px}.section-target{scroll-margin-top:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 7px 24px rgba(27,47,78,.06)}
 .filters{margin-top:16px;padding:14px;display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:11px;align-items:end}.field label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff}.btn{height:38px;border:0;border-radius:8px;padding:0 13px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.btn.sub{background:#e8eef9;color:#234b86}.btns{display:flex;gap:7px}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(145px,1fr));gap:12px;margin-top:13px}.kpi{padding:15px}.kpi .lab{font-size:11px;color:var(--muted);font-weight:700}.kpi .val{font-size:24px;font-weight:850;margin-top:8px}.kpi .note{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.4}.good{color:var(--green)}.bad{color:var(--red)}
 .message{margin-top:13px;padding:15px 17px;display:flex;gap:12px;align-items:center}
@@ -21,10 +21,19 @@
 </head>
 <body>
 <div class="app">
-<aside class="side"><div class="brand">Shopify BI</div><small>採算・損益分岐分析</small><div class="nav"><div class="active">ダッシュボード</div><div>月別採算</div><div>決済手数料</div><div>損益分岐点</div></div></aside>
-<main class="main">
+<aside class="side">
+<div class="brand">Shopify BI</div>
+<small>採算・損益分岐分析</small>
+<nav class="nav" aria-label="ダッシュボード内メニュー">
+<a class="active" href="#dashboard">ダッシュボード</a>
+<a href="#monthly-profit">月別採算</a>
+<a href="#payment-fees">決済手数料</a>
+<a href="#break-even">損益分岐点</a>
+</nav>
+</aside>
+<main class="main section-target" id="dashboard">
 <div class="top"><div><h1>Shopify 採算分析ダッシュボード</h1><p>月額費、利益率、カード手数料を変更して採算を確認できます。</p></div><div id="topStatus" class="status">現状売上で回収可能</div></div>
-<section class="filters panel">
+<section class="filters panel section-target" id="payment-fees">
 <div class="field"><label>開始月</label><select id="from"></select></div>
 <div class="field"><label>終了月</label><select id="to"></select></div>
 <div class="field"><label>利益率</label><select id="margin"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25" selected>25%</option></select></div>
@@ -41,7 +50,7 @@
 <div class="kpi panel"><div class="lab">期間差引利益</div><div class="val" id="profitKpi">-</div><div class="note">粗利益－カード手数料－月額費</div></div>
 </section>
 <section class="message panel"><div class="icon">✓</div><div><b id="messageTitle"></b><p id="messageText"></p></div></section>
-<section class="comparebox panel">
+<section class="comparebox panel section-target" id="break-even">
 <h2>利益率別の損益分岐点比較</h2>
 <div class="desc">10％・15％・20％・25％を、現在選択中のカード手数料・月額費・期間の平均注文単価で比較します。</div>
 <div class="comparewrap"><table><thead><tr><th>利益率</th><th>保守的な損益分岐売上<br><small>カード100％</small></th><th>実績決済構成の損益分岐売上</th><th>平均注文単価</th><th>必要件数<br><small>保守的・切上げ</small></th><th>月平均売上</th><th>月平均との差</th><th>現状判定</th></tr></thead><tbody id="marginCompareBody"></tbody></table></div>
@@ -50,7 +59,7 @@
 <div class="chartbox panel"><div class="charttitle">月別売上と損益分岐点</div><div class="chartsub">各月の売上が保守的な損益分岐月商を超えているか比較</div><div class="svgwrap" id="salesChart"></div><div class="legend"><span><i class="dot sales"></i>売上</span><span><i class="dot break"></i>損益分岐点</span></div></div>
 <div class="chartbox panel"><div class="charttitle">月別差引利益</div><div class="chartsub">利益率から実際のカード売上手数料と月額費を控除</div><div class="svgwrap" id="profitChart"></div><div class="legend"><span><i class="dot profit"></i>黒字</span><span><i class="dot loss"></i>赤字</span></div></div>
 </section>
-<section class="tablebox panel"><div class="tablehead"><div><b>月別明細</b><div class="chartsub">条件変更後の計算結果</div></div></div><div class="tablewrap"><table><thead><tr><th>月</th><th>売上</th><th>注文</th><th>カード売上</th><th>粗利益</th><th>決済手数料</th><th>月額費</th><th>差引利益</th><th>判定</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
+<section class="tablebox panel section-target" id="monthly-profit"><div class="tablehead"><div><b>月別明細</b><div class="chartsub">条件変更後の計算結果</div></div></div><div class="tablewrap"><table><thead><tr><th>月</th><th>売上</th><th>注文</th><th>カード売上</th><th>粗利益</th><th>決済手数料</th><th>月額費</th><th>差引利益</th><th>判定</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
 <div class="foot">前提：利益率は決済手数料控除前。カード手数料は各月のカード売上にのみ適用。損益分岐の必要件数は、選択期間の売上÷注文件数で求めた平均注文単価を使い、小数点以下を切り上げています。キャンセル注文は除外済み。データ期間：2025年3月～2026年2月。</div>
 </main></div>
 <script>
@@ -115,6 +124,35 @@ function calc(){
  window.currentRows=rows;window.currentFee=fee;window.currentMarginPct=marginPct;
 }
 document.getElementById('apply').onclick=calc;['from','to','margin','rate','fee'].forEach(id=>document.getElementById(id).addEventListener('change',calc));document.getElementById('export').onclick=()=>{const rows=window.currentRows||[];let csv='月,利益率,売上,注文件数,カード売上,粗利益,決済手数料,月額費,差引利益,判定\n'+rows.map(r=>[r.month,window.currentMarginPct+'%',r.sales,r.orders,r.cardSales,r.gross.toFixed(2),r.cardFee.toFixed(2),window.currentFee,r.net.toFixed(2),r.net>=0?'回収':'未回収'].join(',')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='shopify_profit_analysis.csv';a.click();URL.revokeObjectURL(u)};
+
+const navLinks=[...document.querySelectorAll('.nav a')];
+const navTargets=navLinks.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
+
+function setActiveNav(id){
+  navLinks.forEach(link=>{
+    const active=link.getAttribute('href')===`#${id}`;
+    link.classList.toggle('active',active);
+    if(active){link.setAttribute('aria-current','page')}else{link.removeAttribute('aria-current')}
+  });
+}
+
+navLinks.forEach(link=>{
+  link.addEventListener('click',()=>{
+    const targetId=link.getAttribute('href').slice(1);
+    setActiveNav(targetId);
+  });
+});
+
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+    const visible=entries
+      .filter(entry=>entry.isIntersecting)
+      .sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+    if(visible) setActiveNav(visible.target.id);
+  },{rootMargin:'-15% 0px -65% 0px',threshold:[0.01,0.15,0.4]});
+  navTargets.forEach(target=>observer.observe(target));
+}
+
 calc();
 </script>
 </body></html>
