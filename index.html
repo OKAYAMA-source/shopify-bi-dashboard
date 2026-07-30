@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify採算分析 BIダッシュボード｜利益率比較</title>
+<style>
+:root{--bg:#eef2f7;--panel:#fff;--text:#172033;--muted:#667085;--line:#dfe6ef;--blue:#2563eb;--green:#15803d;--red:#c2410c;--nav:#15243d}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,"Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
+.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}.side{background:var(--nav);color:#fff;padding:24px 18px}.brand{font-weight:800;font-size:18px;margin-bottom:6px}.side small{color:#b9c5d8}.nav{margin-top:28px;display:grid;gap:8px}.nav div{padding:11px 12px;border-radius:9px;color:#dbe5f3;font-size:13px}.nav .active{background:#28456f;color:#fff;font-weight:700}.main{padding:22px;min-width:0}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.top h1{margin:0;font-size:25px}.top p{margin:6px 0 0;color:var(--muted);font-size:13px}.status{padding:9px 13px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:800;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 7px 24px rgba(27,47,78,.06)}
+.filters{margin-top:16px;padding:14px;display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:11px;align-items:end}.field label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff}.btn{height:38px;border:0;border-radius:8px;padding:0 13px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.btn.sub{background:#e8eef9;color:#234b86}.btns{display:flex;gap:7px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(145px,1fr));gap:12px;margin-top:13px}.kpi{padding:15px}.kpi .lab{font-size:11px;color:var(--muted);font-weight:700}.kpi .val{font-size:24px;font-weight:850;margin-top:8px}.kpi .note{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.4}.good{color:var(--green)}.bad{color:var(--red)}
+.message{margin-top:13px;padding:15px 17px;display:flex;gap:12px;align-items:center}
+.comparebox{margin-top:13px;padding:14px}.comparebox h2{font-size:15px;margin:0}.comparebox .desc{font-size:11px;color:var(--muted);margin:4px 0 11px}.comparewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}.comparewrap table{min-width:850px}.comparewrap tr.active td{background:#eff6ff;font-weight:700}.comparewrap tr.active td:first-child{box-shadow:inset 4px 0 0 var(--blue)}.comparewrap .positive{color:var(--green);font-weight:800}.comparewrap .negative{color:var(--red);font-weight:800}.icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:20px;font-weight:900}.message b{font-size:15px}.message p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:13px;margin-top:13px}.chartbox{padding:14px}.charttitle{font-size:14px;font-weight:800}.chartsub{font-size:11px;color:var(--muted);margin-top:4px}.svgwrap{height:310px;margin-top:8px}.svgwrap svg{width:100%;height:100%;overflow:visible}.legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:4px}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.dot.sales{background:#4f7fe8}.dot.break{background:#d97706}.dot.profit{background:#17946d}.dot.loss{background:#d45b49}
+.tablebox{margin-top:13px;padding:14px}.tablehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.tablewrap{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th{position:sticky;top:0;background:#f4f7fb;color:#526174;text-align:right;padding:9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td{padding:8px 9px;text-align:right;border-bottom:1px solid #edf1f5}.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800}.pill.ok{background:#dcfce7;color:#166534}.pill.ng{background:#fee2e2;color:#991b1b}.foot{font-size:10.5px;color:var(--muted);line-height:1.55;padding:15px 2px 25px}
+@media(max-width:1100px){.app{grid-template-columns:1fr}.side{display:none}.filters{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.main{padding:12px}.filters{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.top h1{font-size:21px}}
+@media(max-width:450px){.filters,.kpis{grid-template-columns:1fr}.btns{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side"><div class="brand">Shopify BI</div><small>採算・損益分岐分析</small><div class="nav"><div class="active">ダッシュボード</div><div>月別採算</div><div>決済手数料</div><div>損益分岐点</div></div></aside>
+<main class="main">
+<div class="top"><div><h1>Shopify 採算分析ダッシュボード</h1><p>月額費、利益率、カード手数料を変更して採算を確認できます。</p></div><div id="topStatus" class="status">現状売上で回収可能</div></div>
+<section class="filters panel">
+<div class="field"><label>開始月</label><select id="from"></select></div>
+<div class="field"><label>終了月</label><select id="to"></select></div>
+<div class="field"><label>利益率</label><select id="margin"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25" selected>25%</option></select></div>
+<div class="field"><label>カード手数料</label><select id="rate"><option value="3.55">Visa・Mastercard・JCB 3.55%</option><option value="3.9">American Express 3.9%</option></select></div>
+<div class="field"><label>Shopify月額費</label><input id="fee" type="number" step="1" value="4850"></div>
+<div class="btns"><button class="btn" id="apply">再計算</button><button class="btn sub" id="export">CSV出力</button></div>
+</section>
+<section class="kpis">
+<div class="kpi panel"><div class="lab">期間売上</div><div class="val" id="salesKpi">-</div><div class="note" id="periodNote"></div></div>
+<div class="kpi panel"><div class="lab">月平均売上</div><div class="val" id="avgKpi">-</div><div class="note">売上ゼロ月を含む平均</div></div>
+<div class="kpi panel"><div class="lab">保守的な損益分岐月商</div><div class="val" id="beKpi">-</div><div class="note">売上の100%がカード決済の場合</div></div>
+<div class="kpi panel"><div class="lab">損益分岐の必要件数</div><div class="val" id="countKpi">-</div><div class="note" id="aovNote">実績平均注文単価から算出</div></div>
+<div class="kpi panel"><div class="lab">実績カード比率</div><div class="val" id="cardKpi">-</div><div class="note" id="actualBeNote"></div></div>
+<div class="kpi panel"><div class="lab">期間差引利益</div><div class="val" id="profitKpi">-</div><div class="note">粗利益－カード手数料－月額費</div></div>
+</section>
+<section class="message panel"><div class="icon">✓</div><div><b id="messageTitle"></b><p id="messageText"></p></div></section>
+<section class="comparebox panel">
+<h2>利益率別の損益分岐点比較</h2>
+<div class="desc">10％・15％・20％・25％を、現在選択中のカード手数料・月額費・期間の平均注文単価で比較します。</div>
+<div class="comparewrap"><table><thead><tr><th>利益率</th><th>保守的な損益分岐売上<br><small>カード100％</small></th><th>実績決済構成の損益分岐売上</th><th>平均注文単価</th><th>必要件数<br><small>保守的・切上げ</small></th><th>月平均売上</th><th>月平均との差</th><th>現状判定</th></tr></thead><tbody id="marginCompareBody"></tbody></table></div>
+</section>
+<section class="grid">
+<div class="chartbox panel"><div class="charttitle">月別売上と損益分岐点</div><div class="chartsub">各月の売上が保守的な損益分岐月商を超えているか比較</div><div class="svgwrap" id="salesChart"></div><div class="legend"><span><i class="dot sales"></i>売上</span><span><i class="dot break"></i>損益分岐点</span></div></div>
+<div class="chartbox panel"><div class="charttitle">月別差引利益</div><div class="chartsub">利益率から実際のカード売上手数料と月額費を控除</div><div class="svgwrap" id="profitChart"></div><div class="legend"><span><i class="dot profit"></i>黒字</span><span><i class="dot loss"></i>赤字</span></div></div>
+</section>
+<section class="tablebox panel"><div class="tablehead"><div><b>月別明細</b><div class="chartsub">条件変更後の計算結果</div></div></div><div class="tablewrap"><table><thead><tr><th>月</th><th>売上</th><th>注文</th><th>カード売上</th><th>粗利益</th><th>決済手数料</th><th>月額費</th><th>差引利益</th><th>判定</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
+<div class="foot">前提：利益率は決済手数料控除前。カード手数料は各月のカード売上にのみ適用。損益分岐の必要件数は、選択期間の売上÷注文件数で求めた平均注文単価を使い、小数点以下を切り上げています。キャンセル注文は除外済み。データ期間：2025年3月～2026年2月。</div>
+</main></div>
+<script>
+const allData=[{"month": "2025-03", "sales": 0.0, "orders": 0, "cardSales": 0.0}, {"month": "2025-04", "sales": 0.0, "orders": 0, "cardSales": 0.0}, {"month": "2025-05", "sales": 45506.0, "orders": 9, "cardSales": 36342.0}, {"month": "2025-06", "sales": 45000.0, "orders": 10, "cardSales": 41586.0}, {"month": "2025-07", "sales": 97960.0, "orders": 10, "cardSales": 44578.0}, {"month": "2025-08", "sales": 35046.0, "orders": 4, "cardSales": 18518.0}, {"month": "2025-09", "sales": 34402.0, "orders": 3, "cardSales": 29788.0}, {"month": "2025-10", "sales": 175628.0, "orders": 7, "cardSales": 175628.0}, {"month": "2025-11", "sales": 107238.0, "orders": 12, "cardSales": 57806.0}, {"month": "2025-12", "sales": 80646.0, "orders": 14, "cardSales": 65608.0}, {"month": "2026-01", "sales": 32994.0, "orders": 6, "cardSales": 22026.0}, {"month": "2026-02", "sales": 62888.0, "orders": 7, "cardSales": 58904.0}];
+const yen=n=>new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(n);
+const pct=n=>`${n.toFixed(1)}%`;
+const fmt=n=>new Intl.NumberFormat('ja-JP',{maximumFractionDigits:0}).format(n);
+const from=document.getElementById('from'),to=document.getElementById('to');
+allData.forEach((d,i)=>{from.add(new Option(d.month,i));to.add(new Option(d.month,i));});from.value=0;to.value=allData.length-1;
+function svgBarChart(rows,key,breakEven=null){
+ const W=800,H=300,ml=62,mr=18,mt=18,mb=48,pw=W-ml-mr,ph=H-mt-mb;
+ const vals=rows.map(r=>r[key]); if(breakEven!==null) vals.push(breakEven);
+ const max=Math.max(...vals,1)*1.12; const bw=pw/rows.length*.62; const gap=pw/rows.length;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+ for(let i=0;i<=4;i++){const y=mt+ph*i/4,v=max*(1-i/4);s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#e6ebf2"/><text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#748096">${fmt(v)}</text>`}
+ rows.forEach((r,i)=>{const x=ml+i*gap+(gap-bw)/2;const h=Math.max(0,r[key]/max*ph),y=mt+ph-h;let color='#4f7fe8';if(key==='net')color=r[key]>=0?'#17946d':'#d45b49';
+ if(key==='net'&&r[key]<0){const zeroY=mt+ph*(max/(max+Math.abs(Math.min(...vals,0))));}
+ s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${color}"><title>${r.month}: ${yen(r[key])}</title></rect><text x="${x+bw/2}" y="${H-25}" text-anchor="middle" font-size="10" fill="#64748b">${r.month.slice(2).replace('-','/')}</text>`});
+ if(breakEven!==null){const y=mt+ph-breakEven/max*ph;s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${W-mr-3}" y="${y-6}" text-anchor="end" font-size="10" fill="#b45309">損益分岐 ${yen(breakEven)}</text>`}
+ s+=`</svg>`;return s;
+}
+function profitSvg(rows){
+ const W=620,H=300,ml=58,mr=16,mt=18,mb=48,pw=W-ml-mr,ph=H-mt-mb;
+ const min=Math.min(0,...rows.map(r=>r.net)),max=Math.max(0,...rows.map(r=>r.net));const span=(max-min)||1;const zeroY=mt+(max/span)*ph;const gap=pw/rows.length,bw=gap*.62;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+ for(let i=0;i<=4;i++){const val=max-span*i/4,y=mt+ph*i/4;s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#e6ebf2"/><text x="${ml-7}" y="${y+4}" text-anchor="end" font-size="10" fill="#748096">${fmt(val)}</text>`}
+ s+=`<line x1="${ml}" y1="${zeroY}" x2="${W-mr}" y2="${zeroY}" stroke="#9aa6b6"/>`;
+ rows.forEach((r,i)=>{const x=ml+i*gap+(gap-bw)/2;const yVal=mt+(max-r.net)/span*ph;const y=Math.min(yVal,zeroY),h=Math.max(1,Math.abs(zeroY-yVal));const c=r.net>=0?'#17946d':'#d45b49';s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${c}"><title>${r.month}: ${yen(r.net)}</title></rect><text x="${x+bw/2}" y="${H-25}" text-anchor="middle" font-size="10" fill="#64748b">${r.month.slice(2).replace('-','/')}</text>`});return s+'</svg>';
+}
+function calc(){
+ let a=+from.value,b=+to.value;if(a>b){[a,b]=[b,a];from.value=a;to.value=b}
+ const marginPct=+document.getElementById('margin').value,margin=marginPct/100,rate=+document.getElementById('rate').value/100,fee=+document.getElementById('fee').value;
+ const rows=allData.slice(a,b+1).map(d=>({...d,gross:d.sales*margin,cardFee:d.cardSales*rate,net:d.sales*margin-d.cardSales*rate-fee}));
+ const total=rows.reduce((z,r)=>({sales:z.sales+r.sales,orders:z.orders+r.orders,card:z.card+r.cardSales,gross:z.gross+r.gross,cardFee:z.cardFee+r.cardFee,net:z.net+r.net}),{sales:0,orders:0,card:0,gross:0,cardFee:0,net:0});
+ const monthAvg=total.sales/rows.length;
+ const avgOrder=total.orders?total.sales/total.orders:0;
+ const cardRatio=total.sales?total.card/total.sales:0;
+ const conservative=margin>rate?fee/(margin-rate):Infinity;
+ const actualMix=margin>rate*cardRatio?fee/(margin-rate*cardRatio):Infinity;
+ const requiredOrders=isFinite(conservative)&&avgOrder>0?Math.ceil(conservative/avgOrder):Infinity;
+ const recovered=rows.filter(r=>r.net>=0).length, salesMonths=rows.filter(r=>r.sales>0), recoveredSales=salesMonths.filter(r=>r.net>=0).length;
+ document.getElementById('salesKpi').textContent=yen(total.sales);document.getElementById('periodNote').textContent=`${rows[0].month}～${rows.at(-1).month}／${total.orders}件`;
+ document.getElementById('avgKpi').textContent=yen(monthAvg);document.getElementById('beKpi').textContent=isFinite(conservative)?yen(conservative):'算出不可';
+ document.getElementById('countKpi').textContent=isFinite(requiredOrders)?`${requiredOrders}件`:'算出不可';document.getElementById('aovNote').textContent=`平均注文単価 ${yen(avgOrder)} で計算`;
+ document.getElementById('cardKpi').textContent=pct(cardRatio*100);document.getElementById('actualBeNote').textContent=`実績構成での損益分岐：${isFinite(actualMix)?yen(actualMix):'算出不可'}`;
+ const pk=document.getElementById('profitKpi');pk.textContent=yen(total.net);pk.className='val '+(total.net>=0?'good':'bad');
+ const ok=total.net>=0;document.getElementById('topStatus').textContent=ok?'現状売上で回収可能':'現状売上では未回収';document.getElementById('topStatus').style.cssText=ok?'background:#dcfce7;color:#166534':'background:#fee2e2;color:#991b1b';
+ document.getElementById('messageTitle').textContent=ok?`利益率${marginPct}%では現状売上でShopify月額費を回収できます。`:`利益率${marginPct}%では現状売上でShopify月額費を回収できていません。`;
+ document.getElementById('messageText').textContent=`損益分岐点は月商${isFinite(conservative)?yen(conservative):'算出不可'}、平均注文単価${yen(avgOrder)}なら${isFinite(requiredOrders)?requiredOrders+'件':'算出不可'}です。期間全体の差引利益は${yen(total.net)}。全${rows.length}か月中${recovered}か月で回収しています。`;
+ const marginLevels=[10,15,20,25];
+ document.getElementById('marginCompareBody').innerHTML=marginLevels.map(mp=>{
+   const m=mp/100;
+   const be=m>rate?fee/(m-rate):Infinity;
+   const beActual=m>rate*cardRatio?fee/(m-rate*cardRatio):Infinity;
+   const orders=isFinite(be)&&avgOrder>0?Math.ceil(be/avgOrder):Infinity;
+   const gap=isFinite(be)?monthAvg-be:-Infinity;
+   const currentOk=isFinite(be)&&monthAvg>=be;
+   return `<tr class="${mp===marginPct?'active':''}"><td>${mp}%</td><td>${isFinite(be)?yen(be):'算出不可'}</td><td>${isFinite(beActual)?yen(beActual):'算出不可'}</td><td>${yen(avgOrder)}</td><td>${isFinite(orders)?orders+'件':'算出不可'}</td><td>${yen(monthAvg)}</td><td class="${gap>=0?'positive':'negative'}">${isFinite(gap)?(gap>=0?'+':'')+yen(gap):'－'}</td><td><span class="pill ${currentOk?'ok':'ng'}">${currentOk?'回収可能':'未回収'}</span></td></tr>`;
+ }).join('');
+ document.getElementById('salesChart').innerHTML=svgBarChart(rows,'sales',conservative);document.getElementById('profitChart').innerHTML=profitSvg(rows);
+ document.getElementById('tbody').innerHTML=rows.map(r=>`<tr><td>${r.month}</td><td>${yen(r.sales)}</td><td>${r.orders}</td><td>${yen(r.cardSales)}</td><td>${yen(r.gross)}</td><td>${yen(r.cardFee)}</td><td>${yen(fee)}</td><td class="${r.net>=0?'good':'bad'}">${yen(r.net)}</td><td><span class="pill ${r.net>=0?'ok':'ng'}">${r.net>=0?'回収':'未回収'}</span></td></tr>`).join('');
+ window.currentRows=rows;window.currentFee=fee;window.currentMarginPct=marginPct;
+}
+document.getElementById('apply').onclick=calc;['from','to','margin','rate','fee'].forEach(id=>document.getElementById(id).addEventListener('change',calc));document.getElementById('export').onclick=()=>{const rows=window.currentRows||[];let csv='月,利益率,売上,注文件数,カード売上,粗利益,決済手数料,月額費,差引利益,判定\n'+rows.map(r=>[r.month,window.currentMarginPct+'%',r.sales,r.orders,r.cardSales,r.gross.toFixed(2),r.cardFee.toFixed(2),window.currentFee,r.net.toFixed(2),r.net>=0?'回収':'未回収'].join(',')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='shopify_profit_analysis.csv';a.click();URL.revokeObjectURL(u)};
+calc();
+</script>
+</body></html>
